@@ -31,3 +31,6 @@ config.env
 !.env.example
 !*.env.example
 
+
+# Vercel
+.vercel
