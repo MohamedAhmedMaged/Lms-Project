@@ -37,7 +37,7 @@ export default function StudentDashboard() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {enrolledCourses.map((enrollment, index) => {
+          {enrolledCourses.map((enrollment) => {
             const course = enrollment.course || enrollment;
             const durationHours = course.totalDuration
               ? `${Math.round((course.totalDuration / 60) * 10) / 10}h`
@@ -50,7 +50,7 @@ export default function StudentDashboard() {
               course.lessonsCount || enrollment.totalLessons || 0;
             return (
               <div
-                key={enrollment.id || course.id || index}
+                key={enrollment.id || course.id}
                 className="bg-white rounded-xl border border-gray-200 overflow-hidden"
               >
                 {course.thumbnail ? (

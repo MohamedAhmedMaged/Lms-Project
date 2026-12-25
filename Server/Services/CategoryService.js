@@ -7,8 +7,10 @@ class CategoryService {
   async CreateCategory(categoryData) {
     const { name, description, parent } = categoryData;
 
+    // Generate slug from name
     const slug = slugify(name, { lower: true, strict: true });
 
+    // Check if category with same name or slug exists
     const existingCategory = await CategoryModel.findOne({
       $or: [{ name }, { slug }],
     });
@@ -20,6 +22,7 @@ class CategoryService {
       );
     }
 
+    // Create category
     const category = await CategoryModel.create({
       name,
       slug,
@@ -55,9 +58,11 @@ class CategoryService {
       throw GenericErrors.elementNotFound("Category");
     }
 
+    // If name is being updated, regenerate slug
     if (updateData.name) {
       updateData.slug = slugify(updateData.name, { lower: true, strict: true });
 
+      // Check if new slug already exists
       const existingCategory = await CategoryModel.findOne({
         slug: updateData.slug,
         _id: { $ne: categoryId },
@@ -71,6 +76,7 @@ class CategoryService {
       }
     }
 
+    // Update category
     Object.assign(category, updateData);
     await category.save();
 
@@ -84,6 +90,7 @@ class CategoryService {
       throw GenericErrors.elementNotFound("Category");
     }
 
+    // Check if category has courses
     const coursesCount = await CourseModel.countDocuments({
       category: categoryId,
     });
@@ -95,6 +102,7 @@ class CategoryService {
       );
     }
 
+    // Soft delete category
     await category.softDelete();
 
     return { message: "Category deleted successfully" };
@@ -105,6 +113,7 @@ class CategoryService {
       name: 1,
     });
 
+    // Build tree structure
     const buildTree = (parentId = null) => {
       return categories
         .filter((cat) => String(cat.parent) === String(parentId))

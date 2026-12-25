@@ -1,6 +1,11 @@
 import { EnrollmentModel } from "../Models/Enrollment.js";
 import { AppError, GenericErrors } from "../Errors/CustomErrors.js";
 
+/**
+ * Enrollment Middleware
+ *
+ * Checks if user is enrolled in a course before allowing access to protected content.
+ */
 export const requireEnrollment = async (req, res, next) => {
   try {
     const userId = req.user.id;
@@ -10,10 +15,11 @@ export const requireEnrollment = async (req, res, next) => {
       return next(new AppError("Course ID is required", 400));
     }
 
+    // Check if user is enrolled
     const enrollment = await EnrollmentModel.findOne({
       student: userId,
       course: courseId,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     });
 
     if (!enrollment) {
@@ -24,6 +30,7 @@ export const requireEnrollment = async (req, res, next) => {
       );
     }
 
+    // Attach enrollment info to request for use in controllers
     req.enrollment = enrollment;
 
     next();
@@ -32,6 +39,11 @@ export const requireEnrollment = async (req, res, next) => {
   }
 };
 
+/**
+ * Optional Enrollment Check
+ *
+ * Checks enrollment but doesn't block - just attaches info to request.
+ */
 export const checkEnrollment = async (req, res, next) => {
   try {
     const userId = req.user?.id;
@@ -41,7 +53,7 @@ export const checkEnrollment = async (req, res, next) => {
       const enrollment = await EnrollmentModel.findOne({
         student: userId,
         course: courseId,
-        status: { $in: ["active", "completed"] },
+        status: "active",
       });
 
       req.isEnrolled = !!enrollment;

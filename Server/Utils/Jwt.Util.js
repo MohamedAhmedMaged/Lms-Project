@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 
+// Lazy getters ensure env vars are read AFTER dotenv.config() has run
 const getJwtSecret = () => process.env.Jwt_Secret;
 const getJwtRefreshSecret = () => process.env.Jwt_Refresh_Secret;
 const getAccessTokenExpires = () => process.env.ACCESS_TOKEN_EXPIRES;

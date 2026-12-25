@@ -5,6 +5,8 @@ import { enrollmentService } from "../Services/EnrollmentService.js";
 import { catchAsync } from "../Utils/catchAsync.js";
 
 class CourseController {
+  // ==================== COURSE ENDPOINTS ====================
+
   CreateCourse = catchAsync(async (req, res) => {
     const course = await courseService.CreateCourse(req.body, req.user.id);
 
@@ -36,19 +38,9 @@ class CourseController {
   GetCourseBySlug = catchAsync(async (req, res) => {
     const course = await courseService.GetCourseBySlug(req.params.slug);
 
-    let isEnrolled = false;
-    if (req.user && req.user.role === "student") {
-      isEnrolled = await enrollmentService.IsEnrolled(req.user.id, course._id);
-    }
-
-    const courseData = course.toObject();
-    courseData.id = courseData._id.toString();
-    delete courseData._id;
-    courseData.isEnrolled = isEnrolled;
-
     res.status(200).json({
       status: "success",
-      data: courseData,
+      data: course,
     });
   });
 
@@ -136,6 +128,8 @@ class CourseController {
     });
   });
 
+  // ==================== LESSON ENDPOINTS (Nested in Course) ====================
+
   GetCourseLessons = catchAsync(async (req, res) => {
     const lessons = await lessonService.GetCourseLessons(
       req.params.courseId,
@@ -213,6 +207,8 @@ class CourseController {
     });
   });
 
+  // ==================== REVIEW ENDPOINTS (Nested in Course) ====================
+
   GetCourseReviews = catchAsync(async (req, res) => {
     const reviews = await reviewService.GetCourseReviews(req.params.courseId);
 
@@ -262,6 +258,8 @@ class CourseController {
       data: result,
     });
   });
+
+  // ==================== ENROLLMENT PROGRESS ENDPOINTS ====================
 
   MarkLessonComplete = catchAsync(async (req, res) => {
     const enrollment = await enrollmentService.UpdateProgress(

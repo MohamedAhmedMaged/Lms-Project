@@ -4,7 +4,11 @@ import { LessonModel } from "../Models/Lesson.js";
 import { AppError, GenericErrors } from "../Errors/CustomErrors.js";
 
 class EnrollmentService {
+  /**
+   * Create new enrollment
+   */
   async CreateEnrollment(studentId, courseId) {
+    // Check if course exists and is published
     const course = await CourseModel.findOne({
       _id: courseId,
       isPublished: true,
@@ -18,6 +22,7 @@ class EnrollmentService {
       );
     }
 
+    // Create enrollment (compound unique index catches duplicates)
     let enrollment;
     try {
       enrollment = await EnrollmentModel.create({
@@ -34,6 +39,7 @@ class EnrollmentService {
       throw error;
     }
 
+    // Update course student count
     await CourseModel.findByIdAndUpdate(courseId, {
       $inc: { totalStudents: 1 },
     });
@@ -41,6 +47,9 @@ class EnrollmentService {
     return enrollment;
   }
 
+  /**
+   * Get enrollment by ID
+   */
   async GetEnrollmentById(enrollmentId, studentId) {
     const enrollment = await EnrollmentModel.findOne({
       _id: enrollmentId,
@@ -54,6 +63,9 @@ class EnrollmentService {
     return enrollment;
   }
 
+  /**
+   * Get all enrollments for a student
+   */
   async GetStudentEnrollments(studentId) {
     const enrollments = await EnrollmentModel.find({ student: studentId })
       .populate("course", "title slug thumbnail instructors averageRating")
@@ -62,7 +74,11 @@ class EnrollmentService {
     return enrollments;
   }
 
+  /**
+   * Update lesson progress
+   */
   async UpdateProgress(studentId, courseId, lessonId, progress) {
+    // Find enrollment
     const enrollment = await EnrollmentModel.findOne({
       student: studentId,
       course: courseId,
@@ -72,6 +88,7 @@ class EnrollmentService {
       throw GenericErrors.elementNotFound("Enrollment");
     }
 
+    // Check if lesson exists in this course
     const lesson = await LessonModel.findOne({
       _id: lessonId,
       course: courseId,
@@ -85,17 +102,20 @@ class EnrollmentService {
       );
     }
 
+    // Check if lesson already completed
     const existingCompletion = enrollment.completedLessons.find(
       (cl) => cl.lesson.toString() === lessonId,
     );
 
     if (!existingCompletion) {
+      // Add to completed lessons
       enrollment.completedLessons.push({
         lesson: lessonId,
         completedAt: new Date(),
       });
     }
 
+    // Calculate overall progress
     const totalLessons = await LessonModel.countDocuments({
       course: courseId,
       isPublished: true,
@@ -104,6 +124,7 @@ class EnrollmentService {
     const completedCount = enrollment.completedLessons.length;
     enrollment.progress = Math.round((completedCount / totalLessons) * 100);
 
+    // Check if course completed
     if (enrollment.progress >= 100) {
       enrollment.status = "completed";
       enrollment.completedAt = new Date();
@@ -114,16 +135,22 @@ class EnrollmentService {
     return enrollment;
   }
 
+  /**
+   * Check if student is enrolled in course
+   */
   async IsEnrolled(studentId, courseId) {
     const enrollment = await EnrollmentModel.findOne({
       student: studentId,
       course: courseId,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     });
 
     return !!enrollment;
   }
 
+  /**
+   * Get course progress
+   */
   async GetCourseProgress(studentId, courseId) {
     const enrollment = await EnrollmentModel.findOne({
       student: studentId,
@@ -143,6 +170,9 @@ class EnrollmentService {
     };
   }
 
+  /**
+   * Drop enrollment (student drops course)
+   */
   async DropEnrollment(studentId, enrollmentId) {
     const enrollment = await EnrollmentModel.findOne({
       _id: enrollmentId,
@@ -156,6 +186,7 @@ class EnrollmentService {
     enrollment.status = "dropped";
     await enrollment.save();
 
+    // Decrease course student count
     await CourseModel.findByIdAndUpdate(enrollment.course, {
       $inc: { totalStudents: -1 },
     });
@@ -163,7 +194,11 @@ class EnrollmentService {
     return enrollment;
   }
 
+  /**
+   * Get students enrolled in a course (for instructors)
+   */
   async GetCourseStudents(courseId, instructorId) {
+    // Verify instructor owns the course
     const course = await CourseModel.findOne({
       _id: courseId,
       instructors: { $in: [instructorId] },
@@ -179,7 +214,7 @@ class EnrollmentService {
 
     const enrollments = await EnrollmentModel.find({
       course: courseId,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     })
       .populate("student", "firstName lastName email avatar")
       .sort({ enrolledAt: -1 });

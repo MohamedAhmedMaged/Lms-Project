@@ -37,12 +37,18 @@ export const RegisterSchema = z
     path: ["confirmPassword"],
   });
 
+/**
+ * Login Validation Schema
+ */
 export const LoginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
 
   password: z.string().min(1, "Password is required"),
 });
 
+/**
+ * Refresh Token Validation Schema
+ */
 export const RefreshTokenSchema = z.object({
   refreshToken: z.string().min(1, "Refresh token is required"),
 });

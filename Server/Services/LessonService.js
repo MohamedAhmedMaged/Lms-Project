@@ -7,6 +7,7 @@ class LessonService {
   async CreateLesson(lessonData, instructorId) {
     const { title, courseId, content, videoUrl, order, isPreview } = lessonData;
 
+    // Check if course exists and belongs to instructor
     const course = await CourseModel.findOne({
       _id: courseId,
       instructors: { $in: [instructorId] },
@@ -18,6 +19,7 @@ class LessonService {
       );
     }
 
+    // Create lesson
     const lesson = await LessonModel.create({
       title,
       course: courseId,
@@ -28,6 +30,7 @@ class LessonService {
       isPreview: isPreview || false,
     });
 
+    // Update course lessons count
     await CourseModel.findByIdAndUpdate(courseId, {
       $inc: { lessonsCount: 1 },
     });
@@ -36,6 +39,7 @@ class LessonService {
   }
 
   async GetCourseLessons(courseId, userId = null) {
+    // Check if user is the course instructor
     let isInstructor = false;
     if (userId) {
       const course = await CourseModel.findOne({
@@ -45,6 +49,7 @@ class LessonService {
       if (course) isInstructor = true;
     }
 
+    // Instructors see ALL lessons for their course
     if (isInstructor) {
       const lessons = await LessonModel.find({ course: courseId })
         .sort({ order: 1 })
@@ -56,10 +61,11 @@ class LessonService {
       ? await EnrollmentModel.findOne({
           student: userId,
           course: courseId,
-          status: { $in: ["active", "completed"] },
+          status: "active",
         })
       : null;
 
+    // Enrolled users see all published lessons with full content
     if (enrollment) {
       const lessons = await LessonModel.find({
         course: courseId,
@@ -70,6 +76,8 @@ class LessonService {
       return lessons;
     }
 
+    // Not enrolled / unauthenticated: show preview lessons with full content,
+    // and non-preview published lessons with metadata only (no content/videoUrl)
     const lessons = await LessonModel.find({
       course: courseId,
       isPublished: true,
@@ -79,6 +87,7 @@ class LessonService {
 
     return lessons.map((lesson) => {
       if (lesson.isPreview) return lesson;
+      // Non-preview: return metadata only
       return {
         id: lesson.id,
         title: lesson.title,
@@ -99,8 +108,10 @@ class LessonService {
       throw GenericErrors.elementNotFound("Lesson");
     }
 
+    // Preview lessons are accessible to everyone
     if (lesson.isPreview) return lesson;
 
+    // Non-preview lessons require authentication + enrollment
     if (!userId) {
       throw GenericErrors.notLoggedIn("Please log in to view this lesson");
     }
@@ -108,7 +119,7 @@ class LessonService {
     const enrollment = await EnrollmentModel.findOne({
       student: userId,
       course: lesson.course,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     });
 
     if (!enrollment) {
@@ -121,6 +132,7 @@ class LessonService {
   }
 
   async UpdateLesson(lessonId, instructorId, updateData) {
+    // Check if lesson exists and belongs to instructor
     const lesson = await LessonModel.findOne({
       _id: lessonId,
       instructor: instructorId,
@@ -132,6 +144,7 @@ class LessonService {
       );
     }
 
+    // Update lesson
     lesson.set(updateData);
     await lesson.save();
 
@@ -139,6 +152,7 @@ class LessonService {
   }
 
   async DeleteLesson(lessonId, instructorId) {
+    // Check if lesson exists and belongs to instructor
     const lesson = await LessonModel.findOne({
       _id: lessonId,
       instructor: instructorId,
@@ -152,8 +166,10 @@ class LessonService {
 
     const courseId = lesson.course;
 
+    // Soft delete lesson
     await lesson.softDelete();
 
+    // Update course lessons count
     await CourseModel.findByIdAndUpdate(courseId, {
       $inc: { lessonsCount: -1 },
     });
@@ -162,6 +178,7 @@ class LessonService {
   }
 
   async ReorderLessons(courseId, instructorId, lessonOrders) {
+    // Check if course belongs to instructor
     const course = await CourseModel.findOne({
       _id: courseId,
       instructors: { $in: [instructorId] },
@@ -173,6 +190,7 @@ class LessonService {
       );
     }
 
+    // Update lesson orders
     const bulkOps = lessonOrders.map(({ lessonId, order }) => ({
       updateOne: {
         filter: { _id: lessonId, course: courseId },

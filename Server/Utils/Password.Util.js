@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 
+// Salt rounds for password hashing
 const SALT_ROUNDS = 10;
 
 export const hashPassword = async (password) => {

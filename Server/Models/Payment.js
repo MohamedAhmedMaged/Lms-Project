@@ -86,7 +86,9 @@ const PaymentSchema = new Schema(
   },
 );
 
+// Indexes
 PaymentSchema.index({ user: 1, createdAt: -1 });
 PaymentSchema.index({ status: 1 });
+// Note: stripeSessionId already indexed via unique: true in schema
 
 export const PaymentModel = model("Payment", PaymentSchema);

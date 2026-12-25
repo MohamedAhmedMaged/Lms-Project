@@ -59,4 +59,6 @@ const CartSchema = new Schema(
   },
 );
 
+// Note: user field already indexed via unique: true in schema
+
 export const CartModel = model("Cart", CartSchema);

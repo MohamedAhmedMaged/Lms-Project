@@ -29,9 +29,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
             <BookOpen className="text-primary-600" size={28} />
-            <span className="text-xl font-bold text-gray-900">
-              Lumina Learn
-            </span>
+            <span className="text-xl font-bold text-gray-900">LearnHub</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-6">

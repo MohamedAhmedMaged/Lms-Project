@@ -21,8 +21,10 @@ class CourseService {
       whatYouWillLearn,
     } = courseData;
 
+    // Generate slug from title
     const slug = slugify(title, { lower: true, strict: true });
 
+    // Create course (compound unique index catches duplicates)
     let course;
     try {
       course = await CourseModel.create({
@@ -93,6 +95,7 @@ class CourseService {
   }
 
   async UpdateCourse(courseId, instructorId, updateData, isAdmin = false) {
+    // Check if course exists and belongs to instructor (admins bypass ownership)
     const course = isAdmin
       ? await CourseModel.findById(courseId)
       : await CourseModel.findOne({
@@ -106,6 +109,7 @@ class CourseService {
       );
     }
 
+    // If title is being updated, regenerate slug
     if (updateData.title) {
       updateData.slug = slugify(updateData.title, {
         lower: true,
@@ -113,6 +117,7 @@ class CourseService {
       });
     }
 
+    // Update course
     Object.assign(course, updateData);
     await course.save();
 
@@ -120,6 +125,7 @@ class CourseService {
   }
 
   async DeleteCourse(courseId, instructorId, isAdmin = false) {
+    // Check if course exists and belongs to instructor (admins bypass ownership)
     const course = isAdmin
       ? await CourseModel.findById(courseId)
       : await CourseModel.findOne({
@@ -133,6 +139,7 @@ class CourseService {
       );
     }
 
+    // Soft delete course
     await course.softDelete();
 
     return { message: "Course deleted successfully" };
@@ -187,7 +194,7 @@ class CourseService {
   async GetStudentEnrolledCourses(studentId) {
     const enrollments = await EnrollmentModel.find({
       student: studentId,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     })
       .populate({
         path: "course",
@@ -198,6 +205,7 @@ class CourseService {
       })
       .sort({ enrolledAt: -1 });
 
+    // Add lesson count and calculate progress for each enrollment
     const results = await Promise.all(
       enrollments.map(async (enrollment) => {
         const course = enrollment.course;
@@ -214,6 +222,7 @@ class CourseService {
             ? Math.round((completedCount / totalLessons) * 100)
             : 0;
 
+        // Calculate total duration from lessons
         const lessons = await LessonModel.find({
           course: course._id,
           isPublished: true,
@@ -223,21 +232,19 @@ class CourseService {
           0,
         );
 
-        const enrollmentObj = enrollment.toObject();
-        enrollmentObj.id = enrollmentObj._id.toString();
-        delete enrollmentObj._id;
-        enrollmentObj.progress = progress;
-        enrollmentObj.totalLessons = totalLessons;
-        enrollmentObj.completedLessonsCount = completedCount;
+        // Attach computed fields
+        const obj = enrollment.toObject();
+        obj.progress = progress;
+        obj.totalLessons = totalLessons;
+        obj.completedLessonsCount = completedCount;
         if (course) {
-          const courseObj = course.toObject();
-          courseObj.id = courseObj._id.toString();
-          delete courseObj._id;
-          courseObj.lessonsCount = totalLessons;
-          courseObj.totalDuration = totalMinutes;
-          enrollmentObj.course = courseObj;
+          obj.course = {
+            ...course.toObject(),
+            lessonsCount: totalLessons,
+            totalDuration: totalMinutes,
+          };
         }
-        return enrollmentObj;
+        return obj;
       }),
     );
 

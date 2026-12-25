@@ -127,8 +127,10 @@ const CourseSchema = new Schema(
   },
 );
 
+// Compound unique index for title + instructors combination
 CourseSchema.index({ title: 1, instructors: 1 }, { unique: true });
 
+// Apply Soft Delete Plugin
 CourseSchema.plugin(SoftDeletePlugin);
 
 export const CourseModel = model("Course", CourseSchema);

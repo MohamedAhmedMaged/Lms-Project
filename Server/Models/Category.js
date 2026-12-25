@@ -59,6 +59,8 @@ const CategorySchema = new Schema(
   },
 );
 
+// Note: slug already indexed via unique: true in schema
+
 CategorySchema.plugin(SoftDeletePlugin);
 
 export const CategoryModel = model("Category", CategorySchema);

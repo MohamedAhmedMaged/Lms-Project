@@ -24,16 +24,10 @@ dist-ssr
 *.sw?
 
 # Environment variables
+.env
+.env.*
 *.env
 config.env
+!.env.example
+!*.env.example
 
-# OS files
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Coverage / build
-coverage/
-build/
-
-_archived/

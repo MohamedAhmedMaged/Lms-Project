@@ -58,6 +58,7 @@ export function AuthProvider({ children }) {
       const refreshToken = localStorage.getItem("refreshToken");
       await authApi.logout(refreshToken);
     } catch {
+      // proceed with local cleanup even if API call fails
     } finally {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");

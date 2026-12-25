@@ -1,7 +1,14 @@
 import axios from "axios";
 
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const API_BASE_URL = rawApiUrl
+  ? rawApiUrl.endsWith("/api/v1")
+    ? rawApiUrl
+    : `${rawApiUrl}/api/v1`
+  : "/api/v1";
+
 const API = axios.create({
-  baseURL: "/api/v1",
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -34,7 +41,7 @@ API.interceptors.response.use(
           return Promise.reject(error);
         }
 
-        refreshTokenPromise = axios.post("/api/v1/auth/refresh-token", { refreshToken })
+        refreshTokenPromise = API.post("/auth/refresh-token", { refreshToken })
           .then((res) => {
             const { accessToken, refreshToken: newRefresh } = res.data.data;
             localStorage.setItem("accessToken", accessToken);

@@ -22,6 +22,7 @@ class CartService {
   }
 
   async AddToCart(userId, courseId) {
+    // Check if course exists and is published
     const course = await CourseModel.findOne({
       _id: courseId,
       isPublished: true,
@@ -31,6 +32,7 @@ class CartService {
       throw GenericErrors.elementNotFound("Course");
     }
 
+    // Check if user already enrolled
     const enrollment = await EnrollmentModel.findOne({
       student: userId,
       course: courseId,
@@ -43,12 +45,14 @@ class CartService {
       );
     }
 
+    // Get or create cart
     let cart = await CartModel.findOne({ user: userId });
 
     if (!cart) {
       cart = new CartModel({ user: userId, items: [] });
     }
 
+    // Check if course already in cart
     const existingItem = cart.items.find(
       (item) => String(item.course) === String(courseId),
     );
@@ -57,13 +61,16 @@ class CartService {
       throw GenericErrors.duplicateData("Course", "Course already in cart");
     }
 
+    // Calculate price (use discount price if available)
     const price = course.discountPrice || course.price;
 
+    // Add item to cart
     cart.items.push({
       course: courseId,
       price: price,
     });
 
+    // Recalculate total
     cart.totalAmount = cart.items.reduce((sum, item) => sum + item.price, 0);
 
     await cart.save();
@@ -78,10 +85,12 @@ class CartService {
       throw GenericErrors.elementNotFound("Cart");
     }
 
+    // Remove item
     cart.items = cart.items.filter(
       (item) => String(item.course) !== String(courseId),
     );
 
+    // Recalculate total
     cart.totalAmount = cart.items.reduce((sum, item) => sum + item.price, 0);
 
     await cart.save();
@@ -104,6 +113,14 @@ class CartService {
   }
 
   async ApplyCoupon(userId, couponCode) {
+    // This is a placeholder for coupon logic
+    // In a real implementation, you would:
+    // 1. Validate coupon code
+    // 2. Check if coupon is active and not expired
+    // 3. Check if user can use this coupon
+    // 4. Calculate discount
+    // 5. Apply to cart
+
     throw GenericErrors.invalidInput(
       "Coupon functionality not implemented yet",
       "not_implemented",
@@ -121,6 +138,7 @@ class CartService {
       throw GenericErrors.elementNotFound("Cart");
     }
 
+    // Recalculate total with base prices
     const courseIds = cart.items.map((item) => item.course);
     const courses = await CourseModel.find({ _id: { $in: courseIds } });
 
@@ -151,6 +169,7 @@ class CartService {
 
     const errors = [];
 
+    // Check each item
     for (const item of cart.items) {
       const course = item.course;
 
@@ -161,6 +180,7 @@ class CartService {
         continue;
       }
 
+      // Check if already enrolled
       const enrollment = await EnrollmentModel.findOne({
         student: userId,
         course: course._id,

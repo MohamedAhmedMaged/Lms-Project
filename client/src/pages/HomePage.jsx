@@ -23,6 +23,7 @@ export default function HomePage() {
         setCourses(coursesRes.data.data || []);
         setCategories(categoriesRes.data.data || []);
       } catch {
+        // silent
       } finally {
         setLoading(false);
       }

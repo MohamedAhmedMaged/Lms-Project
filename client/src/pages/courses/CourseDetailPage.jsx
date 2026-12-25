@@ -36,7 +36,6 @@ export default function CourseDetailPage() {
   const [activeLesson, setActiveLesson] = useState(null);
   const [reviewMsg, setReviewMsg] = useState({ type: "", text: "" });
   const [completedLessonIds, setCompletedLessonIds] = useState([]);
-  const [isEnrolled, setIsEnrolled] = useState(false);
   const [markingComplete, setMarkingComplete] = useState(false);
 
   useEffect(() => {
@@ -53,19 +52,17 @@ export default function CourseDetailPage() {
         setLessons(lessonsRes.data.data || []);
         setReviews(reviewsRes.data.data || []);
 
+        // Fetch progress if student is enrolled
         if (isAuthenticated && isStudent) {
           try {
             const progressRes = await courseApi.getProgress(c.id);
-            setIsEnrolled(true);
             const completedIds = (
               progressRes.data.data.completedLessons || []
             ).map((cl) => cl.lesson?.id || cl.lesson?.toString() || cl.lesson);
             setCompletedLessonIds(completedIds);
           } catch {
-            setIsEnrolled(false);
+            // Not enrolled or error — ignore
           }
-        } else if (c.isEnrolled) {
-          setIsEnrolled(true);
         }
       } catch {
         navigate("/courses");
@@ -120,6 +117,9 @@ export default function CourseDetailPage() {
       (inst) =>
         inst.id === user?.id || inst._id === user?.id || inst === user?.id,
     );
+
+  const isEnrolled =
+    isAuthenticated && isStudent && completedLessonIds !== null;
 
   const markLessonComplete = async () => {
     if (!activeLesson || !course) return;
@@ -376,18 +376,13 @@ export default function CourseDetailPage() {
               <Alert type={cartMsg.type} message={cartMsg.text} />
             )}
 
-            {!isInstructorOfCourse && !isEnrolled && (
+            {!isInstructorOfCourse && (
               <button
                 onClick={addToCart}
                 className="btn-primary w-full mb-3 gap-2"
               >
                 <ShoppingCart size={18} /> Add to Cart
               </button>
-            )}
-            {isEnrolled && !isInstructorOfCourse && (
-              <Link to="/dashboard" className="btn-secondary w-full mb-3 gap-2">
-                <Play size={18} /> Continue Learning
-              </Link>
             )}
             {isInstructorOfCourse && (
               <Link
@@ -509,11 +504,13 @@ export default function CourseDetailPage() {
                 <iframe
                   src={(() => {
                     const url = activeLesson.videoUrl;
+                    // Convert YouTube URLs to embed format
                     const ytMatch = url.match(
                       /(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
                     );
                     if (ytMatch)
                       return `https://www.youtube.com/embed/${ytMatch[1]}`;
+                    // Convert Vimeo URLs
                     const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
                     if (vimeoMatch)
                       return `https://player.vimeo.com/video/${vimeoMatch[1]}`;

@@ -1,5 +1,10 @@
 import { AppError } from "../Errors/CustomErrors.js";
 
+/**
+ * Global Error Handling Middleware
+ *
+ * Catches all errors and formats them consistently.
+ */
 export const errorHandler = (err, req, res, next) => {
   console.error("ERROR:", err);
 
@@ -8,6 +13,7 @@ export const errorHandler = (err, req, res, next) => {
   let message = err.message || "Something went wrong";
   let errors = err.errors || null;
 
+  // Mongoose Validation Error
   if (err.name === "ValidationError") {
     statusCode = 400;
     status = "fail";
@@ -18,12 +24,14 @@ export const errorHandler = (err, req, res, next) => {
     }));
   }
 
+  // Mongoose CastError (invalid ObjectId)
   if (err.name === "CastError") {
     statusCode = 400;
     status = "fail";
     message = `Invalid ${err.path}: ${err.value}`;
   }
 
+  // MongoDB Duplicate Key Error
   if (err.code === 11000) {
     statusCode = 409;
     status = "fail";
@@ -31,6 +39,7 @@ export const errorHandler = (err, req, res, next) => {
     message = `${field} already exists`;
   }
 
+  // JWT Errors
   if (err.name === "JsonWebTokenError") {
     statusCode = 401;
     status = "fail";
@@ -50,6 +59,11 @@ export const errorHandler = (err, req, res, next) => {
   });
 };
 
+/**
+ * Not Found Middleware
+ *
+ * Handles undefined routes.
+ */
 export const notFound = (req, res, next) => {
   next(new AppError(`Cannot find ${req.originalUrl} on this server`, 404));
 };

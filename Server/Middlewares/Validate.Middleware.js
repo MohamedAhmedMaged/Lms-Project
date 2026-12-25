@@ -1,6 +1,20 @@
 import { z } from "zod";
 import { GenericErrors } from "../Errors/CustomErrors.js";
 
+/**
+ * Request Validation Middleware
+ *
+ * Validates request data against a Zod schema.
+ *
+ * Usage:
+ *   import { z } from 'zod';
+ *   const schema = z.object({ name: z.string().min(3) });
+ *   router.post('/', validateBody(schema), controller);
+ */
+
+/**
+ * Validate Request Body
+ */
 export const validateBody = (schema) => {
   return async (req, res, next) => {
     try {
@@ -23,6 +37,9 @@ export const validateBody = (schema) => {
   };
 };
 
+/**
+ * Validate Query Parameters
+ */
 export const validateQuery = (schema) => {
   return async (req, res, next) => {
     try {
@@ -45,6 +62,9 @@ export const validateQuery = (schema) => {
   };
 };
 
+/**
+ * Validate Route Parameters
+ */
 export const validateParams = (schema) => {
   return async (req, res, next) => {
     try {

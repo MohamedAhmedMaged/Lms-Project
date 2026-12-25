@@ -17,18 +17,16 @@ import {
 
 const router = Router();
 
+// ==================== PUBLIC COURSE ROUTES ====================
 router.get("/", courseController.GetAllCourses);
 router.get(
   "/search",
   validateQuery(SearchCoursesSchema),
   courseController.SearchCourses,
 );
-router.get(
-  "/slug/:slug",
-  optionalAuthenticate,
-  courseController.GetCourseBySlug,
-);
+router.get("/slug/:slug", courseController.GetCourseBySlug);
 
+// ==================== INSTRUCTOR/STUDENT COURSE ROUTES (must be before /:id) ====================
 router.get(
   "/instructor/my-courses",
   authenticate,
@@ -42,8 +40,10 @@ router.get(
   courseController.GetStudentCourses,
 );
 
+// ==================== PUBLIC COURSE ROUTES WITH ID ====================
 router.get("/:id", courseController.GetCourse);
 
+// ==================== PROTECTED COURSE ROUTES ====================
 router.post(
   "/",
   authenticate,
@@ -77,6 +77,7 @@ router.patch(
   courseController.UnpublishCourse,
 );
 
+// ==================== NESTED LESSON ROUTES ====================
 router.get(
   "/:courseId/lessons",
   optionalAuthenticate,
@@ -95,6 +96,7 @@ router.patch(
   courseController.ReorderLessons,
 );
 
+// Individual lesson routes
 router.get("/:courseId/lessons/:lessonId", courseController.GetLesson);
 router.patch(
   "/:courseId/lessons/:lessonId",
@@ -109,6 +111,7 @@ router.delete(
   courseController.DeleteLesson,
 );
 
+// ==================== NESTED REVIEW ROUTES ====================
 router.get("/:courseId/reviews", courseController.GetCourseReviews);
 router.post(
   "/:courseId/reviews",
@@ -129,6 +132,7 @@ router.delete(
   courseController.DeleteReview,
 );
 
+// ==================== ENROLLMENT PROGRESS ROUTES ====================
 router.post(
   "/:courseId/lessons/:lessonId/complete",
   authenticate,

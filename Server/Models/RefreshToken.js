@@ -53,6 +53,7 @@ const RefreshTokenSchema = new Schema(
   },
 );
 
+// TTL index to auto-delete expired tokens
 RefreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const RefreshTokenModel = model("RefreshToken", RefreshTokenSchema);

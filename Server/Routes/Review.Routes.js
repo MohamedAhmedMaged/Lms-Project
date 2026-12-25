@@ -5,6 +5,7 @@ import { catchAsync } from "../Utils/catchAsync.js";
 
 const router = Router();
 
+// Get current user's reviews (must be before /courses/:courseId)
 router.get(
   "/my-reviews",
   authenticate,
@@ -19,6 +20,7 @@ router.get(
   }),
 );
 
+// Get reviews for a course (public)
 router.get(
   "/courses/:courseId/reviews",
   catchAsync(async (req, res) => {
@@ -32,6 +34,7 @@ router.get(
   }),
 );
 
+// Create review (student only)
 router.post(
   "/courses/:courseId/reviews",
   authenticate,
@@ -52,6 +55,7 @@ router.post(
   }),
 );
 
+// Update review (student only - own reviews)
 router.put(
   "/courses/:courseId/reviews/:reviewId",
   authenticate,
@@ -70,6 +74,7 @@ router.put(
   }),
 );
 
+// Delete review (student only - own reviews)
 router.delete(
   "/courses/:courseId/reviews/:reviewId",
   authenticate,

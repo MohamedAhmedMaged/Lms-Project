@@ -11,6 +11,7 @@ import {
 
 const router = Router();
 
+// Rate limiter for auth endpoints (5 attempts per 15 minutes)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
@@ -22,6 +23,7 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Public routes
 router.post(
   "/register",
   authLimiter,
@@ -38,6 +40,7 @@ router.post(
 
 router.post("/refresh-token", authController.RefreshToken);
 
+// Protected routes
 router.get("/me", authenticate, authController.GetMe);
 router.post("/logout", authenticate, authController.Logout);
 router.patch(

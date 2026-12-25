@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Create Course Validation Schema
+ */
 export const CreateCourseSchema = z.object({
   title: z
     .string()
@@ -41,6 +44,9 @@ export const CreateCourseSchema = z.object({
   whatYouWillLearn: z.array(z.string()).optional().default([]),
 });
 
+/**
+ * Update Course Validation Schema
+ */
 export const UpdateCourseSchema = z.object({
   title: z
     .string()
@@ -82,6 +88,9 @@ export const UpdateCourseSchema = z.object({
   whatYouWillLearn: z.array(z.string()).optional(),
 });
 
+/**
+ * Search Courses Validation Schema
+ */
 export const SearchCoursesSchema = z.object({
   q: z
     .string()
@@ -93,13 +102,13 @@ export const SearchCoursesSchema = z.object({
     .regex(/^[0-9a-fA-F]{24}$/, "Invalid category ID")
     .optional(),
 
-  minPrice: z.coerce.number().min(0).optional(),
+  minPrice: z.number().min(0).optional(),
 
-  maxPrice: z.coerce.number().min(0).optional(),
+  maxPrice: z.number().min(0).optional(),
 
   level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
 
-  page: z.coerce.number().min(1).optional().default(1),
+  page: z.number().min(1).optional().default(1),
 
-  limit: z.coerce.number().min(1).max(100).optional().default(10),
+  limit: z.number().min(1).max(100).optional().default(10),
 });

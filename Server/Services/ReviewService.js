@@ -8,10 +8,11 @@ class ReviewService {
   async CreateReview(reviewData) {
     const { studentId, courseId, rating, content } = reviewData;
 
+    // Check if student is enrolled in the course
     const enrollment = await EnrollmentModel.findOne({
       student: studentId,
       course: courseId,
-      status: { $in: ["active", "completed"] },
+      status: "active",
     });
 
     if (!enrollment) {
@@ -20,6 +21,7 @@ class ReviewService {
       );
     }
 
+    // Create review (compound unique index catches duplicates)
     let review;
     try {
       review = await ReviewModel.create({
@@ -38,6 +40,7 @@ class ReviewService {
       throw error;
     }
 
+    // Update course average rating
     await this.updateCourseRating(courseId);
 
     return review;
@@ -64,6 +67,7 @@ class ReviewService {
   }
 
   async UpdateReview(reviewId, studentId, updateData) {
+    // Find review and verify ownership
     const review = await ReviewModel.findOne({
       _id: reviewId,
       student: studentId,
@@ -74,17 +78,21 @@ class ReviewService {
         "Review not found or you do not have permission to edit it",
       );
     }
+
+    // Update review
     if (updateData.rating) review.rating = updateData.rating;
     if (updateData.content !== undefined) review.content = updateData.content;
 
     await review.save();
 
+    // Update course average rating
     await this.updateCourseRating(review.course);
 
     return review;
   }
 
   async DeleteReview(reviewId, studentId) {
+    // Find review and verify ownership
     const review = await ReviewModel.findOne({
       _id: reviewId,
       student: studentId,
@@ -98,14 +106,17 @@ class ReviewService {
 
     const courseId = review.course;
 
+    // Soft delete review
     await review.softDelete();
 
+    // Update course average rating
     await this.updateCourseRating(courseId);
 
     return { message: "Review deleted successfully" };
   }
 
   async updateCourseRating(courseId) {
+    // Calculate average rating
     const result = await ReviewModel.aggregate([
       {
         $match: {
@@ -125,6 +136,7 @@ class ReviewService {
     const averageRating = result.length > 0 ? result[0].averageRating : 0;
     const totalReviews = result.length > 0 ? result[0].totalReviews : 0;
 
+    // Update course
     await CourseModel.findByIdAndUpdate(courseId, {
       averageRating: Math.round(averageRating * 10) / 10,
       totalReviews,

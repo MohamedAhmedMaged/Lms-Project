@@ -4,10 +4,12 @@ import { authenticate, authorize } from "../Middlewares/Auth.Middleware.js";
 
 const router = Router();
 
+// ==================== PUBLIC CATEGORY ROUTES ====================
 router.get("/", categoryController.GetAllCategories);
 router.get("/tree", categoryController.GetCategoryTree);
 router.get("/slug/:slug", categoryController.GetCategoryBySlug);
 
+// ==================== PROTECTED CATEGORY ROUTES ====================
 router.post(
   "/",
   authenticate,

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { paymentApi } from "../../api/paymentApi";
 import { CheckCircle, XCircle, Loader } from "lucide-react";
@@ -8,7 +8,6 @@ export default function PaymentSuccessPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState("loading"); // loading | success | error
   const [message, setMessage] = useState("");
-  const [countdown, setCountdown] = useState(3);
 
   useEffect(() => {
     const sessionId = searchParams.get("session_id");
@@ -18,6 +17,7 @@ export default function PaymentSuccessPage() {
       return;
     }
 
+    // Verify and complete payment (creates enrollments if webhook hasn't fired)
     const verify = async () => {
       try {
         const res = await paymentApi.verifyPayment(sessionId);
@@ -31,16 +31,6 @@ export default function PaymentSuccessPage() {
           setMessage(
             "Payment successful! You are now enrolled in the course(s).",
           );
-          const timer = setInterval(() => {
-            setCountdown((prev) => {
-              if (prev <= 1) {
-                clearInterval(timer);
-                navigate("/courses");
-                return 0;
-              }
-              return prev - 1;
-            });
-          }, 1000);
         } else {
           setStatus("error");
           setMessage("Payment could not be verified.");
@@ -80,9 +70,6 @@ export default function PaymentSuccessPage() {
             Payment Successful!
           </h1>
           <p className="text-gray-600 mb-6">{message}</p>
-          <p className="text-sm text-gray-400 mb-4">
-            Redirecting in {countdown}s...
-          </p>
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => navigate("/dashboard")}

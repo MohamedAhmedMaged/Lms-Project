@@ -1,3 +1,4 @@
+// Error categories for semantic classification
 export const ErrorCategory = {
   Validation: "Validation",
   Authorization: "Authorization",
@@ -11,12 +12,12 @@ export const ErrorCategory = {
 
 export class AppError extends Error {
   constructor({
-    message,
+    message, // User-friendly message
     statusCode = 500,
     category = ErrorCategory.Unknown,
     code,
     technicalDetails = "",
-    errors = [],
+    errors = [], // Field-level validation errors
   }) {
     super(message);
     this.statusCode = statusCode;
@@ -75,6 +76,7 @@ export const GenericErrors = {
       errors,
     }),
 
+  // Authorization Errors (401/403)
   notLoggedIn: (message = "You must log in to access this resource") =>
     new AppError({
       message,
@@ -93,6 +95,7 @@ export const GenericErrors = {
       code: "permission_denied",
     }),
 
+  // Not Found Errors (404)
   elementNotFound: (element = "Resource", id = "", technicalDetails = "") =>
     new AppError({
       message: id
@@ -104,6 +107,7 @@ export const GenericErrors = {
       technicalDetails,
     }),
 
+  // Conflict Errors (409)
   duplicateData: (field = "Resource", technicalDetails = "") =>
     new AppError({
       message: technicalDetails || `${field} already exists`,
@@ -113,6 +117,7 @@ export const GenericErrors = {
       technicalDetails,
     }),
 
+  // Database Errors
   databaseError: (technicalDetails = "Database operation failed") =>
     new AppError({
       message: "A database error occurred",

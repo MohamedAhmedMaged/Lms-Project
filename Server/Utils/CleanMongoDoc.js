@@ -7,6 +7,7 @@ export const cleanMongoDoc = (doc) => {
   delete clean.password;
   delete clean.deletedAt;
 
+  // Convert _id to id if present in nested objects
   if (clean._id) {
     clean.id = clean._id.toString();
   }
