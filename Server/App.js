@@ -95,7 +95,9 @@ app.use(notFound);
 // Global error handler
 app.use(errorHandler);
 
-// Connect to database
-connectDB();
+// Connect immediately on persistent Node hosts (on Vercel, api/index.js awaits connectDB per invocation)
+if (!process.env.VERCEL) {
+  connectDB();
+}
 
 export default app;
